@@ -53,3 +53,21 @@ export async function toggleProductActive(id: string, active: boolean) {
 export async function toggleProductAvailable(id: string, available: boolean) {
   return updateProduct(id, { available })
 }
+
+export async function getNewProducts(limit = 8) {
+  return supabase
+    .from('products')
+    .select('*, product_images(image_url, is_primary)')
+    .eq('active', true)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+}
+
+export async function getDiscountedProducts() {
+  return supabase
+    .from('products')
+    .select('*, product_images(image_url, is_primary)')
+    .eq('active', true)
+    .gt('offer_percentage', 0)
+    .order('offer_percentage', { ascending: false })
+}

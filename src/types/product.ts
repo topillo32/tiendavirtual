@@ -19,3 +19,7 @@ export type ProductImage = {
   is_primary: boolean
   created_at: string
 }
+
+export type ProductWithImages = Product & {
+  product_images?: Pick<ProductImage, 'image_url' | 'is_primary'>[]
+}

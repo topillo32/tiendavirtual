@@ -10,6 +10,7 @@ import { AdminProductFormPage } from './pages/admin/AdminProductFormPage'
 import { HomePage } from './pages/public/HomePage'
 import { ProductsPage } from './pages/public/ProductsPage'
 import { ProductDetailPage } from './pages/public/ProductDetailPage'
+import { DiscountsPage } from './pages/public/DiscountsPage'
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -35,6 +36,7 @@ function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/productos" element={<ProductsPage />} />
+        <Route path="/descuentos" element={<DiscountsPage />} />
         <Route path="/producto/:id" element={<ProductDetailPage />} />
       </Route>
 

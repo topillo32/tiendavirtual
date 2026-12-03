@@ -1,20 +1,30 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getActiveProducts } from '../../services/supabase/productService'
+import { getActiveProducts, getDiscountedProducts, getNewProducts } from '../../services/supabase/productService'
 import { ProductCard } from '../../components/ProductCard'
-import type { Product, ProductImage } from '../../types/product'
-
-type ProductWithImages = Product & { product_images?: Pick<ProductImage, 'image_url' | 'is_primary'>[] }
+import { NewProductsCarousel } from '../../components/NewProductsCarousel'
+import type { ProductWithImages } from '../../types/product'
 
 export function HomePage() {
   const [products, setProducts] = useState<ProductWithImages[]>([])
+  const [newProducts, setNewProducts] = useState<ProductWithImages[]>([])
+  const [maxDiscount, setMaxDiscount] = useState(0)
+  const [discountCount, setDiscountCount] = useState(0)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const loadProducts = async () => {
       try {
-        const { data } = await getActiveProducts()
-        setProducts((data || []).slice(0, 6))
+        const [active, latest, discounted] = await Promise.all([
+          getActiveProducts(),
+          getNewProducts(6),
+          getDiscountedProducts(),
+        ])
+        setProducts((active.data || []).slice(0, 6))
+        setNewProducts(latest.data || [])
+        const offers = discounted.data || []
+        setDiscountCount(offers.length)
+        setMaxDiscount(offers.reduce((max, p) => Math.max(max, p.offer_percentage), 0))
       } catch (err) {
         console.error('Error loading products:', err)
       } finally {
@@ -27,12 +37,37 @@ export function HomePage() {
   return (
     <section className="space-y-20">
 
+      {/* Carrusel de novedades */}
+      {loading ? (
+        <div className="grid animate-pulse overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 md:grid-cols-2">
+          <div className="aspect-[4/3] bg-zinc-800 md:aspect-auto md:min-h-[22rem]" />
+          <div className="space-y-4 p-6 md:p-10">
+            <div className="h-5 w-20 rounded-full bg-zinc-800" />
+            <div className="h-8 w-3/4 rounded bg-zinc-800" />
+            <div className="h-4 w-full rounded bg-zinc-800" />
+            <div className="h-4 w-2/3 rounded bg-zinc-800" />
+          </div>
+        </div>
+      ) : (
+        newProducts.length > 0 && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-black text-zinc-100">Novedades</h2>
+              <Link to="/productos" className="text-sm font-semibold text-amber-400 hover:text-amber-300">
+                Ver catálogo →
+              </Link>
+            </div>
+            <NewProductsCarousel products={newProducts} />
+          </div>
+        )
+      )}
+
       {/* Hero */}
       <div className="relative overflow-hidden rounded-3xl bg-zinc-900 shadow-2xl">
         <img
           src="/banner.png"
           alt="Casilla Store banner"
-          className="h-full w-full object-cover"
+          className="h-full min-h-[26rem] w-full object-cover md:min-h-0"
         />
         {/* Overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/80 via-zinc-950/40 to-transparent" />
@@ -87,6 +122,30 @@ export function HomePage() {
           </div>
         </div>
       </div>
+
+      {/* Banner de descuentos */}
+      <Link
+        to="/descuentos"
+        className="group relative block overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-r from-amber-400 to-orange-500 p-8 shadow-2xl transition hover:shadow-amber-400/20 md:p-12"
+      >
+        <span className="pointer-events-none absolute -right-6 -top-10 select-none text-[12rem] font-black leading-none text-zinc-900/10 transition duration-500 group-hover:scale-110">
+          %
+        </span>
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-widest text-zinc-900/70">🏷️ Ofertas</p>
+            <h2 className="mt-2 text-4xl font-black tracking-tight text-zinc-900 md:text-5xl">Descuentos</h2>
+            <p className="mt-2 max-w-xl text-zinc-900/80">
+              {maxDiscount > 0
+                ? `Hasta ${maxDiscount}% de descuento en ${discountCount} producto${discountCount !== 1 ? 's' : ''} seleccionado${discountCount !== 1 ? 's' : ''}.`
+                : 'Revisa nuestros productos con precio rebajado.'}
+            </p>
+          </div>
+          <span className="inline-flex w-fit items-center gap-2 rounded-xl bg-zinc-900 px-7 py-3.5 font-bold text-amber-400 shadow-lg transition group-hover:bg-zinc-800">
+            Ver descuentos →
+          </span>
+        </div>
+      </Link>
 
       {/* Productos destacados */}
       <div className="space-y-6">

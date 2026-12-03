@@ -24,6 +24,16 @@ export function PublicLayout() {
             >
               Catálogo
             </Link>
+            <Link
+              to="/descuentos"
+              className={`rounded-lg px-4 py-2 transition ${
+                pathname === '/descuentos'
+                  ? 'bg-amber-400/10 text-amber-400'
+                  : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'
+              }`}
+            >
+              Descuentos
+            </Link>
           </nav>
         </div>
       </header>
@@ -52,6 +62,7 @@ export function PublicLayout() {
               <ul className="space-y-2 text-sm text-zinc-500">
                 <li><Link to="/" className="transition hover:text-amber-400">Inicio</Link></li>
                 <li><Link to="/productos" className="transition hover:text-amber-400">Catálogo completo</Link></li>
+                <li><Link to="/descuentos" className="transition hover:text-amber-400">Descuentos</Link></li>
               </ul>
             </div>
 
