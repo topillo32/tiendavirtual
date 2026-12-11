@@ -63,9 +63,7 @@ export function AdminQrPosterPage() {
         id="qr-poster"
         className="mx-auto flex max-w-xl flex-col items-center gap-6 rounded-2xl border bg-white p-10 text-center shadow-sm"
       >
-        <p className="text-4xl font-black tracking-tight text-zinc-900">
-          🎲 Casilla<span className="text-amber-500">Store</span>
-        </p>
+        <img src="/logo-800.png" alt={STORE_NAME} className="w-56 rounded-2xl" />
         <p className="text-2xl font-bold text-zinc-800">{title}</p>
         {qr && <img src={qr} alt="QR del catálogo" className="w-80 max-w-full" />}
         <p className="text-lg text-zinc-600">{subtitle}</p>

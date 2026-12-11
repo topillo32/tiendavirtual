@@ -9,8 +9,8 @@ export function PublicLayout() {
       <header className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-2xl">🎲</span>
-            <span className="text-xl font-black tracking-tight">
+            <img src="/logo-128.png" alt="" className="h-10 w-auto sm:h-12" />
+            <span className="hidden text-xl font-black tracking-tight sm:inline">
               Casilla<span className="text-amber-400">Store</span>
             </span>
           </Link>
