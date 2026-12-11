@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { calculateFinalPrice, formatPrice } from '../utils/price'
 import type { ProductWithImages } from '../types/product'
+import { stripEmojis } from '../utils/text'
 
 const AUTOPLAY_MS = 5000
 
@@ -65,15 +66,14 @@ export function NewProductsCarousel({ products }: { products: ProductWithImages[
               className="grid w-full shrink-0 md:grid-cols-2"
               aria-hidden={index !== current}
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-zinc-800 md:aspect-auto md:min-h-[22rem]">
+              <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-white via-zinc-50 to-zinc-200 md:aspect-auto md:min-h-[24rem]">
                 {image ? (
-                  <img src={image} alt={product.name} className="absolute inset-0 h-full w-full object-cover" />
+                  <img src={image} alt={product.name} className="absolute inset-0 h-full w-full object-contain p-6 md:p-10" />
                 ) : (
                   <div className="flex h-full items-center justify-center">
-                    <span className="text-7xl opacity-30">🎲</span>
+                    <img src="/logo-128.png" alt="" className="w-24 opacity-30 grayscale" />
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/60 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-zinc-900/80" />
                 {hasOffer && (
                   <span className="absolute left-4 top-4 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-zinc-900 shadow">
                     -{product.offer_percentage}%
@@ -81,14 +81,14 @@ export function NewProductsCarousel({ products }: { products: ProductWithImages[
                 )}
               </div>
 
-              <div className="flex flex-col justify-center gap-4 p-6 pb-12 md:p-10">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-amber-400">
-                  ✨ Nuevo
+              <div className="flex flex-col justify-center gap-4 p-6 pb-14 md:p-10 md:pb-16">
+                <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-reina-400/40 bg-reina-400/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-reina-300">
+                  Nuevo
                 </span>
                 <h2 className="text-2xl font-black leading-tight tracking-tight text-white md:text-4xl line-clamp-2">
-                  {product.name}
+                  {stripEmojis(product.name)}
                 </h2>
-                <p className="text-sm text-zinc-400 md:text-base line-clamp-3">{product.description}</p>
+                <p className="text-sm text-zinc-400 md:text-base line-clamp-3">{stripEmojis(product.description)}</p>
                 <div className="flex items-center gap-3">
                   <span className="text-2xl font-black text-amber-400">{formatPrice(finalPrice)}</span>
                   {hasOffer && (
@@ -116,7 +116,7 @@ export function NewProductsCarousel({ products }: { products: ProductWithImages[
             type="button"
             onClick={() => goTo(current - 1)}
             aria-label="Anterior"
-            className="absolute left-3 top-1/2 hidden md:flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/80 text-zinc-200 backdrop-blur-sm transition hover:border-amber-400/50 hover:text-amber-400"
+            className="absolute bottom-3 right-16 hidden md:flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/80 text-zinc-200 backdrop-blur-sm transition hover:border-amber-400/50 hover:text-amber-400"
           >
             ‹
           </button>
@@ -124,11 +124,11 @@ export function NewProductsCarousel({ products }: { products: ProductWithImages[
             type="button"
             onClick={() => goTo(current + 1)}
             aria-label="Siguiente"
-            className="absolute right-3 top-1/2 hidden md:flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/80 text-zinc-200 backdrop-blur-sm transition hover:border-amber-400/50 hover:text-amber-400"
+            className="absolute bottom-3 right-4 hidden md:flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/80 text-zinc-200 backdrop-blur-sm transition hover:border-amber-400/50 hover:text-amber-400"
           >
             ›
           </button>
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+          <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2 md:left-auto md:right-32 md:translate-x-0 md:bottom-7">
             {products.map((product, index) => (
               <button
                 key={product.id}

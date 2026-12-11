@@ -7,6 +7,7 @@ import type { Product, ProductImage } from '../../types/product'
 import { StockBadge } from '../../components/StockBadge'
 import { useCart } from '../../context/CartContext'
 import { whatsappLink } from '../../config/store'
+import { stripEmojis } from '../../utils/text'
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -17,6 +18,7 @@ export function ProductDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { add: addToCart } = useCart()
+  const [expanded, setExpanded] = useState(false)
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -97,20 +99,20 @@ export function ProductDetailPage() {
         ← Volver al catálogo
       </button>
 
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-        <div className="grid gap-10 md:grid-cols-2">
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-10">
           {/* Imágenes */}
           <div className="space-y-3">
-            <div className="aspect-square overflow-hidden rounded-xl bg-zinc-800">
+            <div className="aspect-square overflow-hidden rounded-xl bg-gradient-to-b from-white to-zinc-100">
               {primaryImage ? (
                 <img
                   src={primaryImage.image_url}
                   alt={product.name}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain p-4 sm:p-8"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center">
-                  <span className="text-7xl opacity-20">🎲</span>
+                  <img src="/logo-128.png" alt="" className="w-24 opacity-30 grayscale" />
                 </div>
               )}
             </div>
@@ -126,19 +128,16 @@ export function ProductDetailPage() {
                         : 'border-transparent hover:border-zinc-600'
                     }`}
                   >
-                    <img src={img.image_url} alt="" className="h-full w-full object-cover" />
+                    <img src={img.image_url} alt="" className="h-full w-full bg-white object-contain p-1" />
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Info */}
-          <div className="flex flex-col gap-6">
-            <div>
-              <h1 className="text-3xl font-black text-zinc-100">{product.name}</h1>
-              <p className="mt-3 leading-relaxed text-zinc-400">{product.description}</p>
-            </div>
+          {/* Info: nombre, precio y compra primero; descripción después */}
+          <div className="flex flex-col gap-5">
+            <h1 className="text-2xl font-black leading-tight text-zinc-100 sm:text-3xl">{stripEmojis(product.name)}</h1>
 
             <div className="rounded-xl border border-zinc-700 bg-zinc-800/50 p-4">
               {product.offer_percentage > 0 ? (
@@ -172,7 +171,7 @@ export function ProductDetailPage() {
               <StockBadge product={product} />
             </div>
 
-            <div className="mt-auto space-y-3">
+            <div className="space-y-3">
               <button
                 onClick={() => addToCart(product, primaryImage?.image_url)}
                 disabled={!product.available}
@@ -191,6 +190,27 @@ export function ProductDetailPage() {
                 {product.available ? 'Consultar por WhatsApp' : 'Avísame cuando llegue (WhatsApp)'}
               </a>
             </div>
+
+            {product.description && (
+              <div className="border-t border-zinc-800 pt-5">
+                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-reina-400">Descripción</h2>
+                <p
+                  className={`mt-3 whitespace-pre-line leading-relaxed text-zinc-400 ${
+                    expanded ? '' : 'line-clamp-6'
+                  }`}
+                >
+                  {product.description}
+                </p>
+                {product.description.length > 280 && (
+                  <button
+                    onClick={() => setExpanded((v) => !v)}
+                    className="mt-2 text-sm font-semibold text-amber-400 hover:text-amber-300"
+                  >
+                    {expanded ? 'Ver menos' : 'Ver más'}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

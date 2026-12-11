@@ -11,7 +11,7 @@ export function StockBadge({ product, className = '' }: { product: Product; clas
   const n = lowStockCount(product)
   if (n == null) return null
   return (
-    <span className={`rounded-full bg-red-500 px-2.5 py-1 text-xs font-black text-white shadow ${className}`}>
+    <span className={`rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-black sm:px-2.5 sm:py-1 sm:text-xs text-white shadow ${className}`}>
       {n === 1 ? '¡Última unidad!' : `¡Quedan ${n}!`}
     </span>
   )
