@@ -14,6 +14,7 @@ import { HomePage } from './pages/public/HomePage'
 import { ProductsPage } from './pages/public/ProductsPage'
 import { ProductDetailPage } from './pages/public/ProductDetailPage'
 import { DiscountsPage } from './pages/public/DiscountsPage'
+import { AdminQrPosterPage } from './pages/admin/AdminQrPosterPage'
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -59,6 +60,7 @@ function App() {
         <Route path="inventario" element={<AdminInventoryPage />} />
         <Route path="vender" element={<AdminSellPage />} />
         <Route path="ventas" element={<AdminSalesSummaryPage />} />
+        <Route path="cartel-qr" element={<AdminQrPosterPage />} />
       </Route>
     </Routes>
   )

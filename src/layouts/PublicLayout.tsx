@@ -1,4 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
+import { CartButton, CartDrawer } from '../components/CartDrawer'
 
 export function PublicLayout() {
   const { pathname } = useLocation()
@@ -34,9 +35,11 @@ export function PublicLayout() {
             >
               Descuentos
             </Link>
+            <CartButton />
           </nav>
         </div>
       </header>
+      <CartDrawer />
 
       <main className="mx-auto max-w-7xl px-6 py-10">
         <Outlet />

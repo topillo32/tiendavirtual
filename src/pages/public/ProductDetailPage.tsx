@@ -4,6 +4,9 @@ import { getProductById } from '../../services/supabase/productService'
 import { getImagesByProduct } from '../../services/supabase/productImageService'
 import { formatPrice } from '../../utils/price'
 import type { Product, ProductImage } from '../../types/product'
+import { StockBadge } from '../../components/StockBadge'
+import { useCart } from '../../context/CartContext'
+import { whatsappLink } from '../../config/store'
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -13,6 +16,7 @@ export function ProductDetailPage() {
   const [primaryImage, setPrimaryImage] = useState<ProductImage | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { add: addToCart } = useCart()
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -165,14 +169,28 @@ export function ProductDetailPage() {
                 }`} />
                 {product.available ? 'Disponible' : 'Agotado'}
               </span>
+              <StockBadge product={product} />
             </div>
 
-            <button
-              disabled={!product.available}
-              className="mt-auto w-full rounded-xl bg-amber-400 py-3.5 font-black text-zinc-900 shadow-lg transition hover:bg-amber-300 hover:shadow-amber-400/20 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {product.available ? 'Agregar al carrito' : 'Agotado'}
-            </button>
+            <div className="mt-auto space-y-3">
+              <button
+                onClick={() => addToCart(product, primaryImage?.image_url)}
+                disabled={!product.available}
+                className="w-full rounded-xl bg-amber-400 py-3.5 font-black text-zinc-900 shadow-lg transition hover:bg-amber-300 hover:shadow-amber-400/20 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {product.available ? 'Agregar al carrito' : 'Agotado'}
+              </button>
+              <a
+                href={whatsappLink(
+                  `¡Hola! Me interesa "${product.name}" (${formatPrice(discountedPrice)}). ${window.location.href}`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center rounded-xl border border-[#25D366] py-3 font-bold text-[#25D366] transition hover:bg-[#25D366]/10"
+              >
+                {product.available ? 'Consultar por WhatsApp' : 'Avísame cuando llegue (WhatsApp)'}
+              </a>
+            </div>
           </div>
         </div>
       </div>
