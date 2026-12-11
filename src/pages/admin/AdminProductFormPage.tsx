@@ -13,6 +13,7 @@ import {
 } from '../../services/supabase/productImageService'
 import type { Product, ProductImage } from '../../types/product'
 import { logger } from '../../utils/logger'
+import { BarcodeScanner } from '../../components/BarcodeScanner'
 
 export function AdminProductFormPage() {
   const { id } = useParams<{ id: string }>()
@@ -22,6 +23,7 @@ export function AdminProductFormPage() {
   const [loading, setLoading] = useState(isEditing)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [scanningBarcode, setScanningBarcode] = useState(false)
 
   const [form, setForm] = useState<Omit<Product, 'id' | 'created_at' | 'updated_at'>>({
     identifier: '',
@@ -242,14 +244,35 @@ export function AdminProductFormPage() {
                 <label className="block text-sm font-medium text-slate-700">
                   Código de barras
                 </label>
-                <input
-                  type="text"
-                  name="barcode"
-                  value={form.barcode || ''}
-                  onChange={handleChange}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-4 py-2 focus:border-slate-900 focus:outline-none"
-                  placeholder="123456789"
-                />
+                <div className="mt-1 flex gap-2">
+                  <input
+                    type="text"
+                    name="barcode"
+                    inputMode="numeric"
+                    value={form.barcode || ''}
+                    onChange={handleChange}
+                    className="w-full rounded-md border border-slate-200 px-4 py-2 focus:border-slate-900 focus:outline-none"
+                    placeholder="123456789"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setScanningBarcode((v) => !v)}
+                    className="whitespace-nowrap rounded-md bg-slate-900 px-3 py-2 text-sm text-white hover:bg-slate-700"
+                  >
+                    📷 Escanear
+                  </button>
+                </div>
+                {scanningBarcode && (
+                  <div className="mt-2">
+                    <BarcodeScanner
+                      onDetected={(code) => {
+                        setForm((prev) => ({ ...prev, barcode: code }))
+                        setScanningBarcode(false)
+                      }}
+                      onClose={() => setScanningBarcode(false)}
+                    />
+                  </div>
+                )}
               </div>
             </div>
             <div className="mt-4">
