@@ -7,6 +7,7 @@ import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AdminLoginPage } from './pages/admin/AdminLoginPage'
 import { AdminProductsPage } from './pages/admin/AdminProductsPage'
 import { AdminProductFormPage } from './pages/admin/AdminProductFormPage'
+import { AdminInventoryPage } from './pages/admin/AdminInventoryPage'
 import { HomePage } from './pages/public/HomePage'
 import { ProductsPage } from './pages/public/ProductsPage'
 import { ProductDetailPage } from './pages/public/ProductDetailPage'
@@ -53,6 +54,7 @@ function App() {
         <Route path="productos" element={<AdminProductsPage />} />
         <Route path="productos/nuevo" element={<AdminProductFormPage />} />
         <Route path="productos/:id/editar" element={<AdminProductFormPage />} />
+        <Route path="inventario" element={<AdminInventoryPage />} />
       </Route>
     </Routes>
   )
