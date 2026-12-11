@@ -8,6 +8,8 @@ export type Product = {
   offer_percentage: number
   available: boolean
   active: boolean
+  stock?: number
+  stock_minimo?: number
   created_at: string
   updated_at: string
 }
