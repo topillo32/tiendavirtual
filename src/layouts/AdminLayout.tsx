@@ -1,4 +1,4 @@
-﻿import React from 'react'
+import React from 'react'
 import { Outlet, Link, useNavigate } from 'react-router-dom'
 import { signOut } from '../services/supabase/authService'
 
@@ -34,10 +34,16 @@ export function AdminLayout() {
             <Link to="productos" className="rounded-md bg-slate-100 px-3 py-2 font-medium hover:bg-slate-200 sm:bg-transparent sm:px-0 sm:py-0 sm:hover:bg-transparent sm:hover:text-slate-900">
               Catálogo
             </Link>
+            <Link to="vender" className="rounded-md bg-green-600 px-3 py-2 font-medium text-white hover:bg-green-700">
+              Vender
+            </Link>
+            <Link to="ventas" className="rounded-md bg-slate-100 px-3 py-2 font-medium hover:bg-slate-200 sm:bg-transparent sm:px-0 sm:py-0 sm:hover:bg-transparent sm:hover:text-slate-900">
+              Ventas
+            </Link>
             <Link to="inventario" className="rounded-md bg-slate-100 px-3 py-2 font-medium hover:bg-slate-200 sm:bg-transparent sm:px-0 sm:py-0 sm:hover:bg-transparent sm:hover:text-slate-900">
               Inventario
             </Link>
-            <Link to="productos/nuevo"className="rounded-md bg-slate-100 px-3 py-2 font-medium hover:bg-slate-200 sm:bg-transparent sm:px-0 sm:py-0 sm:hover:bg-transparent sm:hover:text-slate-900">
+            <Link to="productos/nuevo" className="rounded-md bg-slate-100 px-3 py-2 font-medium hover:bg-slate-200 sm:bg-transparent sm:px-0 sm:py-0 sm:hover:bg-transparent sm:hover:text-slate-900">
               Nuevo
             </Link>
             <button

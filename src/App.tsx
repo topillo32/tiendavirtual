@@ -8,6 +8,8 @@ import { AdminLoginPage } from './pages/admin/AdminLoginPage'
 import { AdminProductsPage } from './pages/admin/AdminProductsPage'
 import { AdminProductFormPage } from './pages/admin/AdminProductFormPage'
 import { AdminInventoryPage } from './pages/admin/AdminInventoryPage'
+import { AdminSellPage } from './pages/admin/AdminSellPage'
+import { AdminSalesSummaryPage } from './pages/admin/AdminSalesSummaryPage'
 import { HomePage } from './pages/public/HomePage'
 import { ProductsPage } from './pages/public/ProductsPage'
 import { ProductDetailPage } from './pages/public/ProductDetailPage'
@@ -55,6 +57,8 @@ function App() {
         <Route path="productos/nuevo" element={<AdminProductFormPage />} />
         <Route path="productos/:id/editar" element={<AdminProductFormPage />} />
         <Route path="inventario" element={<AdminInventoryPage />} />
+        <Route path="vender" element={<AdminSellPage />} />
+        <Route path="ventas" element={<AdminSalesSummaryPage />} />
       </Route>
     </Routes>
   )
