@@ -1,9 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getAllProducts } from '../../services/supabase/productService'
 import { adjustStock } from '../../services/supabase/stockService'
+import { getProductCosts, saveProductCost } from '../../services/supabase/costService'
 import type { Product } from '../../types/product'
+import { formatPrice } from '../../utils/price'
+import { inventoryProfit, salePrice } from '../../utils/profit'
 
-type Filter = 'todos' | 'bajo' | 'agotado'
+type Filter = 'todos' | 'bajo' | 'agotado' | 'sin-costo'
+type Mode = 'entrada' | 'ajuste' | 'costo'
+
+const MODE_LABEL: Record<Mode, string> = {
+  entrada: 'Unidades que llegan:',
+  ajuste: 'Stock real contado:',
+  costo: 'Costo por unidad ($):',
+}
 
 export function AdminInventoryPage() {
   const [products, setProducts] = useState<Product[]>([])
@@ -13,7 +23,9 @@ export function AdminInventoryPage() {
   const [filter, setFilter] = useState<Filter>('todos')
   const [editing, setEditing] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
-  const [mode, setMode] = useState<'entrada' | 'ajuste'>('entrada')
+  const [mode, setMode] = useState<Mode>('entrada')
+  const [costs, setCosts] = useState<Record<string, number>>({})
+  const [costError, setCostError] = useState(false)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -22,7 +34,10 @@ export function AdminInventoryPage() {
 
   const load = async () => {
     setError(null)
-    const { data, error: err } = await getAllProducts()
+    const [{ data, error: err }, costResult] = await Promise.all([getAllProducts(), getProductCosts()])
+    // Si los costos fallan, el stock se sigue pudiendo usar
+    setCostError(!!costResult.error)
+    setCosts(costResult.costs)
     if (err) setError(err.message)
     else setProducts(data || [])
     setLoading(false)
@@ -42,10 +57,11 @@ export function AdminInventoryPage() {
       )
       .filter((p) => {
         if (filter === 'agotado') return stockOf(p) === 0
+        if (filter === 'sin-costo') return stockOf(p) > 0 && costs[p.id] === undefined
         if (filter === 'bajo') return stockOf(p) > 0 && stockOf(p) <= minOf(p)
         return true
       })
-  }, [products, search, filter])
+  }, [products, search, filter, costs])
 
   const totals = useMemo(() => {
     const unidades = products.reduce((s, p) => s + stockOf(p), 0)
@@ -54,15 +70,26 @@ export function AdminInventoryPage() {
     return { unidades, agotados, bajos }
   }, [products])
 
-  const openEditor = (id: string, m: 'entrada' | 'ajuste') => {
+  const profit = useMemo(() => inventoryProfit(products, costs), [products, costs])
+
+  const openEditor = (id: string, m: Mode) => {
     setEditing(id)
     setMode(m)
-    setAmount('')
+    setAmount(m === 'costo' ? (costs[id]?.toString() ?? '') : '')
   }
 
   const save = async (p: Product) => {
     const n = parseInt(amount, 10)
     if (Number.isNaN(n)) return
+    if (mode === 'costo') {
+      if (n < 0) return alert('El costo no puede ser negativo')
+      setSaving(true)
+      const { error: err } = await saveProductCost(p.id, n)
+      setSaving(false)
+      if (err) return alert(err.message)
+      setCosts((prev) => ({ ...prev, [p.id]: n }))
+      return setEditing(null)
+    }
     if (mode === 'entrada' && n === 0) return
     // En "ajuste" el usuario escribe el stock real contado; calculamos la diferencia.
     const delta = mode === 'entrada' ? n : n - stockOf(p)
@@ -101,6 +128,30 @@ export function AdminInventoryPage() {
             <p className="text-xs text-red-800">agotados</p>
           </button>
         </div>
+
+        {costError ? (
+          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            No se pudieron cargar los costos, así que no puedo calcular la ganancia.
+          </p>
+        ) : (
+          <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-4">
+            <p className="text-sm font-medium text-green-900">Si vendes todo el stock, ganas</p>
+            <p className={`text-3xl font-semibold ${profit.ganancia < 0 ? 'text-red-700' : 'text-green-700'}`}>
+              {formatPrice(profit.ganancia)}
+            </p>
+            <p className="mt-1 text-sm text-slate-700">
+              Venta total {formatPrice(profit.ventas)} · Costo registrado {formatPrice(profit.costo)}
+            </p>
+            {profit.sinCosto > 0 && (
+              <button
+                onClick={() => setFilter('sin-costo')}
+                className="mt-2 text-left text-sm font-medium text-amber-800 underline"
+              >
+                Faltan {profit.sinCosto} producto(s) sin costo, que no están sumados en la ganancia. Ver cuáles
+              </button>
+            )}
+          </div>
+        )}
       </header>
 
       {error && <div className="rounded-xl bg-red-50 p-4 text-red-700">{error}</div>}
@@ -122,6 +173,7 @@ export function AdminInventoryPage() {
             <option value="todos">Todos</option>
             <option value="bajo">Stock bajo</option>
             <option value="agotado">Agotados</option>
+            <option value="sin-costo">Sin costo</option>
           </select>
         </div>
 
@@ -131,17 +183,33 @@ export function AdminInventoryPage() {
           <ul className="divide-y">
             {filtered.map((p) => {
               const s = stockOf(p)
+              const cost = costs[p.id]
               const color =
                 s === 0 ? 'bg-red-100 text-red-700' : s <= minOf(p) ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-700'
               return (
                 <li key={p.id} className="py-3">
-                  <div className="flex items-center gap-3">
-                    <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+                    <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                       <p className="truncate font-medium">{p.name}</p>
                       <p className="text-xs text-slate-500">
                         {p.identifier}
                         {p.barcode ? ` · ${p.barcode}` : ''}
                       </p>
+                      {!costError && (
+                        <p className="text-xs text-slate-600">
+                          Venta {formatPrice(salePrice(p))} ·{' '}
+                          {cost === undefined ? (
+                            <span className="text-amber-700">sin costo</span>
+                          ) : (
+                            <>
+                              Costo {formatPrice(cost)} ·{' '}
+                              <span className={salePrice(p) < cost ? 'text-red-700' : 'text-green-700'}>
+                                Ganas {formatPrice((salePrice(p) - cost) * s)}
+                              </span>
+                            </>
+                          )}
+                        </p>
+                      )}
                     </div>
                     <span className={`rounded-full px-3 py-1 text-sm font-semibold ${color}`}>{s}</span>
                     <button
@@ -156,6 +224,14 @@ export function AdminInventoryPage() {
                     >
                       Ajustar
                     </button>
+                    {!costError && (
+                      <button
+                        onClick={() => openEditor(p.id, 'costo')}
+                        className="rounded-md bg-slate-200 px-3 py-1 text-xs hover:bg-slate-300"
+                      >
+                        Costo
+                      </button>
+                    )}
                   </div>
                   {editing === p.id && (
                     <form
@@ -166,7 +242,7 @@ export function AdminInventoryPage() {
                       className="mt-2 flex items-center gap-2 rounded-lg bg-slate-50 p-2"
                     >
                       <label className="text-xs text-slate-600">
-                        {mode === 'entrada' ? 'Unidades que llegan:' : 'Stock real contado:'}
+                        {MODE_LABEL[mode]}
                       </label>
                       <input
                         autoFocus
